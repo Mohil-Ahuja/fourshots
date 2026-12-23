@@ -99,6 +99,15 @@ pre-registered seed above (+49.2%) sits on the *favourable* side of that
 distribution — the mean is the number to argue from, and the 20-of-20 is the
 claim that actually settles it.
 
+### Against plain spacing
+
+Retrying on days 8, 16 and 25 without reading the decline recovers **+45.3%** over the baseline,
+more than the engine's +38.8%, and is ahead on money in 20 of 20 cohorts. The gain in money comes
+from spacing. Reading the decline is worth something else: 1,621 mandates saved against 1,352, with
+4,013 attempts against 5,185. The engine gives up money mainly because it hands customer-absent
+declines to a person after one attempt, and the simulation counts nothing for what that person
+recovers. `python -m fourshots.benchmark --replicate` prints the comparison.
+
 ### Where it is worse
 
 The headline is a net figure, and net figures hide things. Two costs are real,
@@ -285,7 +294,7 @@ putting one there is +1.76%.
 ```bash
 pip install -e ".[dev]"
 
-pytest -q                          # 382 tests
+pytest -q                          # 383 tests
 python tools/mutation_audit.py     # 12/12 mutations caught
 python -m fourshots.benchmark      # reproduce the headline table
 python -m fourshots.outreach       # every message the system can send, on one screen

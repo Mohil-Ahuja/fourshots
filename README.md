@@ -23,6 +23,16 @@ One group of 2,000 payments in detail. Its settings were fixed before the first 
 | Attempts per recovery | 6.63 | 3.23 | −51.3% |
 | Attempts that could never work | 1,508 | 453 | |
 
+**Against plain spacing.** The simplest alternative is to retry on days 8, 16 and 25 whatever the reason, which is the spacing fourshots uses for low balances. Averages over the same 20 groups:
+
+| | Money recovered, against daily retries | Mandates saved, of 2,000 | Attempts used |
+|:--|--:|--:|--:|
+| Daily retries | | 920 | 5,725 |
+| Plain spacing | **+45.3%** | 1,352 | 5,185 |
+| fourshots | +38.8% | **1,621** | **4,013** |
+
+Plain spacing recovers more money, in all 20 groups, so the extra money comes from waiting and not from reading the reason. Reading the reason keeps more customers' mandates alive and uses fewer attempts, because fourshots stops when a retry can't work or needs the customer. Stopping also gives up some payments that a blind retry would have collected.
+
 **Where it is worse**
 
 - **Slower:** the money arrives 6.0 days after the due date on average, against 0.6 for daily retries.
@@ -45,7 +55,7 @@ There is no public data on why recurring payments fail in India, so the customer
 pip install -e ".[dev]"
 python -m fourshots.benchmark             # the table above
 python -m fourshots.benchmark --replicate # all 20 groups
-pytest -q                                 # 382 tests
+pytest -q                                 # 383 tests
 ```
 
 It also runs as a service that takes Razorpay webhooks in test mode, books the retry or creates a payment link, and logs each decision so that later edits can be detected. It refuses live keys. Razorpay has no call to retry on a chosen date, so the retry is scheduled but not sent to the bank. See [how to set it up](docs/details.md#running-it).

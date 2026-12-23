@@ -17,9 +17,9 @@ from datetime import date, datetime
 from decimal import Decimal
 from statistics import mean, median
 
-from fourshots.engine import ConstraintAwareEngine
+from fourshots.engine import BALANCE_RETRY_OFFSETS_DAYS, ConstraintAwareEngine
 from fourshots.params import Params, load
-from fourshots.policies import RazorpayDefault
+from fourshots.policies import PlainSpacing, RazorpayDefault
 from fourshots.runner import Outcome, RunResult, run_cohort
 from fourshots.policy import IST
 from fourshots.simulator import (
@@ -91,6 +91,46 @@ def print_replications(params: Params) -> None:
     print()
     print(f"{'advantage':22s} {mean(deltas):>+11.1%} {min(deltas):>+11.1%} {max(deltas):>+11.1%}")
     print(f"engine ahead in {wins} of {trials} replications.")
+
+
+def spacing_comparison(params: Params) -> dict[str, dict[str, float]]:
+    """The engine against the same spacing with no reading of the decline."""
+    arms = {
+        "daily": RazorpayDefault(params.baseline_offsets_days),
+        "spaced": PlainSpacing(list(BALANCE_RETRY_OFFSETS_DAYS)),
+        "fourshots": ConstraintAwareEngine(),
+    }
+    results = {name: replicate(policy, params, params.trials) for name, policy in arms.items()}
+    return {
+        name: {
+            "advantage": mean(
+                float(r.recovered_value / b.recovered_value) - 1
+                for r, b in zip(runs, results["daily"])
+            ),
+            "beats_fourshots": sum(
+                r.recovered_value > e.recovered_value
+                for r, e in zip(runs, results["fourshots"])
+            ),
+            "saved": mean(r.mandates_saved for r in runs),
+            "attempts": mean(r.attempts_spent for r in runs),
+        }
+        for name, runs in results.items()
+    }
+
+
+def print_spacing_comparison(params: Params) -> None:
+    offsets = ", ".join(str(d) for d in BALANCE_RETRY_OFFSETS_DAYS)
+    print()
+    print(f"PLAIN SPACING -- retry on days {offsets} whatever the reason, "
+          f"mean of {params.trials} cohorts")
+    print()
+    print(f"{'':12s} {'recovered':>10s} {'mandates saved':>15s} {'attempts':>10s}")
+    rows = spacing_comparison(params)
+    for name, row in rows.items():
+        print(f"{name:12s} {row['advantage']:>+10.1%} {row['saved']:>15,.0f} "
+              f"{row['attempts']:>10,.0f}")
+    print(f"plain spacing recovers more than fourshots in "
+          f"{rows['spaced']['beats_fourshots']} of {params.trials} cohorts.")
 
 
 def _rescale_decline_mix(params: Params, balance_share: float) -> Params:
@@ -395,6 +435,7 @@ def main() -> int:
     print_ai_layer(params)
     if args.replicate:
         print_replications(params)
+        print_spacing_comparison(params)
     if args.sweep:
         print_sweep(params)
         print_decline_mix_sweep(params)
