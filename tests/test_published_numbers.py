@@ -64,6 +64,22 @@ def test_document_quotes_current_figures(document: str, figures) -> None:
     )
 
 
+def test_the_comparison_with_plain_spacing_is_current() -> None:
+    """The one comparison fourshots loses on money. It must stay visible."""
+    from fourshots.benchmark import spacing_comparison
+    from fourshots.params import load
+
+    rows = spacing_comparison(load())
+    assert rows["spaced"]["beats_fourshots"] == 20
+    readme = _normalise((REPO / "README.md").read_text(encoding="utf-8")).replace("**", "")
+    for name, label in (("spaced", "Plain spacing"), ("fourshots", "fourshots")):
+        row = rows[name]
+        line = f"| {label} | {row['advantage']:+.1%} | {row['saved']:,.0f} | {row['attempts']:,.0f} |"
+        assert line in readme, line
+    daily = rows["daily"]
+    assert f"| {daily['saved']:,.0f} | {daily['attempts']:,.0f} |" in readme
+
+
 def test_every_expected_document_exists() -> None:
     """A renamed or deleted document must fail loudly rather than silently
     dropping out of the check."""

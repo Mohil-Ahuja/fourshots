@@ -75,3 +75,13 @@ class RazorpayDefault:
             observation.history[0].at if observation.history else observation.now
         )
         return first_attempt_at + timedelta(days=self._offsets[retry_index])
+
+
+class PlainSpacing(RazorpayDefault):
+    """Retries spread over the month, whatever the reason for the failure.
+
+    Given the engine's own spacing, this shows how much of the engine's gain
+    comes from waiting and how much from reading the decline.
+    """
+
+    name = "plain_spacing"

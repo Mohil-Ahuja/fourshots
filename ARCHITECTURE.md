@@ -210,7 +210,7 @@ Seven layers, because each catches what the others miss.
 
 | Layer | What it establishes | What it cannot |
 |---|---|---|
-| 382 tests | Behaviour matches intent | That the tests assert anything |
+| 383 tests | Behaviour matches intent | That the tests assert anything |
 | 97% coverage | Lines execute | That a bug in them is caught |
 | `tools/mutation_audit.py` | 12 deliberate defects all fail the suite | That untested behaviour exists elsewhere |
 | `tests/test_published_numbers.py` | Prose quotes current figures | That the figures are right |
