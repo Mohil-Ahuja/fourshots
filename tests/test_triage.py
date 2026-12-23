@@ -283,7 +283,7 @@ def test_schema_is_closed() -> None:
 # checked. So it is checked.
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DOCUMENTS_CLAIMING_CACHE_STATE = ("README.md", "ARCHITECTURE.md")
+DOCUMENTS_CLAIMING_CACHE_STATE = ("README.md", "ARCHITECTURE.md", "docs/details.md")
 NO_CACHE_CLAIM = "ships no cache"
 
 
